@@ -23,3 +23,7 @@ WEiDA 和 PhiID 均可传入受试者 × 指标矩阵，共用这套统计；ON/
 | `write_table` | 保存带表头的结果 CSV | 工程补充：PhiID 需保存分量名、组别及数值；MATLAB readtable 验证互操作 |
 
 实现均在 `common/io.py`。读取对照作者 MATLAB 原语句；表格保存保留 Python 双精度，不复制 csvwrite 的旧数值格式。NPZ、JSON 及算法专属结果组织仍由调用方维护。
+
+## 瞬时相位
+
+`from common.phase import instantaneous_phase` 接收已预处理的脑区 × 时间数组，沿时间轴计算 Hilbert 瞬时相位，返回同形状的弧度数组。对应作者的 [angle(hilbert(signal_filt))](https://github.com/chenfei-ye/WEIDA-DBS/blob/2e20b0bc956e6eb0eb8e06e2aaf00a93b014e72c/WEiDA_fix_cluster.m#L25)。
