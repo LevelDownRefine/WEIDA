@@ -24,12 +24,22 @@ def compare_groups(hc, off, on):
     t_values, p_values = [], []
     for i in range(hc.shape[1]):
         c0, c1, c2 = list(hc[:, i]), list(off[:, i]), list(on[:, i])
-        t0, p0 = scipy.stats.ttest_ind(c1, c0)
-        t1, p1 = scipy.stats.ttest_rel(c2, c1)
-        t2, p2 = scipy.stats.ttest_ind(c2, c0)
+        t0, p0 = independent_ttest(c1, c0)
+        t1, p1 = paired_ttest(c2, c1)
+        t2, p2 = independent_ttest(c2, c0)
         t_values.append([t0, t1, t2])
         p_values.append([p0, p1, p2])
     return np.array(t_values).T, np.array(p_values).T
+
+
+def paired_ttest(after, before):
+    """对已配对的单个指标执行双侧 t 检验，差值为 after−before。"""
+    return scipy.stats.ttest_rel(after, before)
+
+
+def independent_ttest(target, reference, equal_var=True):
+    """对单个指标执行双侧独立样本 t 检验，默认假定等方差。"""
+    return scipy.stats.ttest_ind(target, reference, equal_var=equal_var)
 
 
 def get_fdr(p_list):
