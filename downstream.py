@@ -1,7 +1,8 @@
 """下游分析：固定中心预测、状态离散度、功能分离度及配对统计。"""
 import numpy as np
+from scipy.stats import ttest_ind, ttest_rel
 
-from common.statistics import get_fdr, independent_ttest, paired_ttest
+from common.statistics import get_fdr
 from weida import _sequences, analyze_state_occupancy, compute_weighted_eigenvectors
 
 
@@ -100,7 +101,7 @@ def paired_comparison(values,subject_ids,conditions,before='OFF',after='ON'):
         if n:
             result['mean_before'][j]=av.mean();result['mean_after'][j]=bv.mean();result['mean_difference'][j]=(bv-av).mean()
         if n>=2 and np.std(bv-av)>0:
-            result['t'][j],result['p'][j]=paired_ttest(bv,av)
+            result['t'][j],result['p'][j]=ttest_rel(bv,av)
     finite=np.isfinite(result['p'])
     if finite.any(): result['q'][finite]=get_fdr(result['p'][finite])
     result['paired_ids']=paired
@@ -122,7 +123,7 @@ def independent_comparison(values,conditions,reference='HC',target='OFF',equal_v
         if len(av) and len(bv):
             result['mean_reference'][j]=av.mean();result['mean_target'][j]=bv.mean();result['mean_difference'][j]=bv.mean()-av.mean()
         if len(av)>=2 and len(bv)>=2 and (np.std(av)>0 or np.std(bv)>0):
-            result['t'][j],result['p'][j]=independent_ttest(bv,av,equal_var=equal_var)
+            result['t'][j],result['p'][j]=ttest_ind(bv,av,equal_var=equal_var)
     finite=np.isfinite(result['p'])
     if finite.any():result['q'][finite]=get_fdr(result['p'][finite])
     return result
