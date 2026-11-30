@@ -34,6 +34,19 @@ result = tc.TestData.model.compute_weighted_eigenvectors(py.list({scan}));
 tc.verifyEqual(numbers(result{1}), -0.5*ones(40,4), 'AbsTol',1e-10);
 end
 
+function testInstantaneousPhase(tc)
+% 逐脑区对照 MATLAB Hilbert，覆盖奇数和偶数长度，按圆周比较角度。
+phase = py.importlib.import_module('common.phase');
+for n = [39, 40]
+    t = 2*pi*(0:n-1)/n;
+    scan = [cos(3*t + 0.2); sin(5*t - 0.4)];
+    expected = angle(hilbert(scan.').');
+    actual = numbers(phase.instantaneous_phase(array(jsonencode(scan))));
+    tc.verifySize(actual, size(scan));
+    tc.verifyEqual(angle(exp(1i*(actual-expected))), zeros(size(scan)), 'AbsTol',1e-10);
+end
+end
+
 function testKnownClusterCenters(tc)
 x = array('[[0],[2],[10],[12]]');
 r = tc.TestData.model.cluster_brain_states(x,pyargs('k',int32(2),'replicates',int32(8)));

@@ -3,10 +3,10 @@
 This implements the equations, not bitwise MATLAB eigs/kmeans equivalence.
 """
 import numpy as np
-from scipy.signal import hilbert
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_samples
 
+from common.phase import instantaneous_phase
 from preprocessing import preprocess_bold
 
 
@@ -31,7 +31,7 @@ def compute_weighted_eigenvectors(scans, tr=2.1, band=(0.04, 0.07), *, preproces
             raise ValueError('Inconsistent region counts')
         regions = x.shape[0]
         ts = x if preprocessed else preprocess_bold(x, tr=tr, band=band)
-        phase = np.angle(hilbert(ts, axis=1))
+        phase = instantaneous_phase(ts)
         chunk = []
         for phi in phase.T:
             values, vectors = np.linalg.eigh(np.cos(phi[:,None]-phi[None,:]))

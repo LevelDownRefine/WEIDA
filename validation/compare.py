@@ -14,11 +14,12 @@ import numpy as np
 import scipy
 import sklearn
 from scipy.io import loadmat, savemat
-from scipy.signal import butter, detrend, filtfilt, hilbert
+from scipy.signal import butter, detrend, filtfilt
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_samples
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from common.phase import instantaneous_phase
 from weida import (
     analyze_state_occupancy,
     calculate_state_dynamics,
@@ -43,7 +44,7 @@ def main():
     b,a=butter(2,[.04,.07],btype='bandpass',fs=1/tr)
     ts=detrend(bold,axis=1); ts-=ts.mean(axis=1,keepdims=True)
     filtered=filtfilt(b,a,ts,axis=1,padlen=3*(max(len(a),len(b))-1))
-    phase=np.angle(hilbert(filtered,axis=1))
+    phase=instantaneous_phase(filtered)
     # Four well-separated clusters: matching initial centers, not just RNG seeds.
     initial=np.eye(4)*8
     cluster_input=np.concatenate([center+rng.normal(scale=.1,size=(24,4)) for center in initial])
