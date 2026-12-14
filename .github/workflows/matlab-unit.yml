@@ -12,6 +12,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juanitacabral/LEiDA
+          ref: 867666230bfd6d68c4945cf88df1ff9b6f115fbf
+          path: validation_output/cabral
+          sparse-checkout: LEiDA/LEiDA.m
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
         with:
           version: '0.11.28'

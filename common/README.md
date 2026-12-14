@@ -27,3 +27,13 @@ WEiDA 和 PhiID 均可传入受试者 × 指标矩阵，共用这套统计；ON/
 ## 瞬时相位
 
 `from common.phase import instantaneous_phase` 接收已预处理的脑区 × 时间数组，沿时间轴计算 Hilbert 瞬时相位，返回同形状的弧度数组。对应作者的 [angle(hilbert(signal_filt))](https://github.com/chenfei-ye/WEIDA-DBS/blob/2e20b0bc956e6eb0eb8e06e2aaf00a93b014e72c/WEiDA_fix_cluster.m#L25)。
+
+## LEiDA
+
+| 函数 | 作用 | Cabral MATLAB |
+|---|---|---|
+| `leading_eigenvectors(phase)` | 脑区 × 帧 → 帧 × 脑区，单位主向量按多数负分量定号 | [eigs 与定号](https://github.com/juanitacabral/LEiDA/blob/867666230bfd6d68c4945cf88df1ff9b6f115fbf/LEiDA/LEiDA.m#L82-L109) |
+| `state_summary(labels, n_states, tr)` | 每份 BOLD 单独计算占比和平均持续秒数，标签从 0 开始 | [P 与 LT](https://github.com/juanitacabral/LEiDA/blob/867666230bfd6d68c4945cf88df1ff9b6f115fbf/LEiDA/LEiDA.m#L156-L182) |
+
+持续时间仅计两次切换之间的完整片段，无完整片段记 0。占比保留所有帧。
+MATLAB CI 从固定版本直接运行上述片段，比较有符号主向量和给定标签的统计。最大特征值重合时主方向不唯一。随机聚类不要求逐帧一致。
